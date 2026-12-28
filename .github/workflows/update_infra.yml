@@ -1,0 +1,23 @@
+name: Update Azure infrastructure
+
+on:
+  push:
+    branches:
+      - main
+    # paths:
+    #   - 'infra/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      
+      - name: Hello world
+        run: echo "Hello, world!"
+      

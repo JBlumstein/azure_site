@@ -6,6 +6,8 @@ on:
       - main
     paths:
       - 'infra/**'
+      - 'site/**'
+      - '.github/workflows/deploy.yml'
   workflow_dispatch:
 
 permissions:
@@ -40,3 +42,26 @@ jobs:
       - name: Terraform apply
         working-directory: infra
         run: terraform apply -input=false tfplan
+
+  site:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Azure login
+        uses: azure/login@v3.1.1
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Upload site
+        run: |
+          az storage blob upload-batch \
+            --account-name stjonahsitedev \
+            --auth-mode login \
+            --source site \
+            --destination '$web' \
+            --overwrite
